@@ -22,6 +22,9 @@ async function setupMenu() {
     favorites.initializeFavorites(resolve);
   });
   const strings = requireValue(window.CCXP_LITE.sharedConstants).LOCALIZED_STRINGS.en;
+  document
+    .querySelector(".ccxp-lite-sidebar-search")
+    ?.replaceWith(requireValue(window.CCXP_LITE.uiDisplay).createSidebarSearch(document, strings));
   const model = createSidebarModel();
   for (const category of model.categories) {
     for (const block of category.blocks) {
@@ -86,7 +89,7 @@ describe("extracted UI interactions", () => {
     expect(document.activeElement).not.toBe(button);
   });
 
-  test("profile mode action rerenders once, persists mode, and resets navigation", async () => {
+  test("profile mode selection rerenders once, persists mode, and resets navigation", async () => {
     const { document, window, state, ui, strings } = await setupMenu();
     state.sidebarVariant = "classic";
     state.currentCategoryId = "category-courses";
@@ -96,10 +99,16 @@ describe("extracted UI interactions", () => {
     ui.mountSidebarVariantSwitch(document, state, strings, rerender);
     expect(document.querySelectorAll(".ccxp-lite-sidebar-profile")).toHaveLength(1);
     const mode = requireElement(
-      document.querySelector<HTMLButtonElement>("#ccxp-lite-profile-mode"),
+      document.querySelector<HTMLSelectElement>("#ccxp-lite-profile-mode"),
     );
-    expect(mode.textContent).toBe("\u4F7F\u7528\u9078\u55AE\u6A21\u5F0F");
+    expect(mode.value).toBe("classic");
     mode.click();
+    expect(state.sidebarVariant).toBe("classic");
+    mode.dispatchEvent(new TestEvent("change"));
+    expect(rerender).not.toHaveBeenCalled();
+    expect(state.currentCategoryId).toBe("category-courses");
+    mode.value = "layered";
+    mode.dispatchEvent(new TestEvent("change"));
     expect(state.sidebarVariant).toBe("layered");
     expect(state.currentCategoryId).toBe("");
     expect(state.activeLeaf).toBeUndefined();
@@ -107,10 +116,11 @@ describe("extracted UI interactions", () => {
     expect(rerender).toHaveBeenCalledTimes(1);
     ui.mountSidebarVariantSwitch(document, state, strings, rerender);
     const nextMode = requireElement(
-      document.querySelector<HTMLButtonElement>("#ccxp-lite-profile-mode"),
+      document.querySelector<HTMLSelectElement>("#ccxp-lite-profile-mode"),
     );
-    expect(nextMode.textContent).toBe("\u4F7F\u7528\u5074\u6B04\u6A21\u5F0F");
-    nextMode.click();
+    expect(nextMode.value).toBe("layered");
+    nextMode.value = "classic";
+    nextMode.dispatchEvent(new TestEvent("change"));
     expect(state.sidebarVariant).toBe("classic");
     expect(rerender).toHaveBeenCalledTimes(2);
   });
@@ -137,12 +147,23 @@ describe("extracted UI interactions", () => {
     const input = requireElement(
       document.querySelector<HTMLInputElement>(".ccxp-lite-sidebar-search-input"),
     );
+    const clear = requireElement(
+      document.querySelector<HTMLButtonElement>(".ccxp-lite-sidebar-search-clear"),
+    );
+    expect(clear.hidden).toBe(true);
+    input.blur();
+    requireElement(input.parentElement).click();
+    expect(document.activeElement).toBe(input);
     input.value = "nothing-matches";
     input.dispatchEvent(new TestEvent("input", { bubbles: true }));
     expect(state.searchQuery).toBe("nothing-matches");
     expect(document.querySelector(".ccxp-lite-empty")).not.toBeNull();
-    input.value = "";
-    input.dispatchEvent(new TestEvent("input", { bubbles: true }));
+    expect(clear.hidden).toBe(false);
+    clear.click();
+    expect(input.value).toBe("");
+    expect(state.searchQuery).toBe("");
+    expect(clear.hidden).toBe(true);
+    expect(document.activeElement).toBe(input);
     expect(document.querySelector('button[title="Courses & Grades"]')).not.toBeNull();
     expect(input.dataset.ccxpLiteSearchBound).toBe("true");
   });

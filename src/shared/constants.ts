@@ -55,17 +55,23 @@
   const LOCALIZED_STRINGS = {
     en: {
       sidebarTitle: "NTHU AIS",
+      nthumodsExport: "Export to NTHUMods",
+      nthumodsNoCourses: "No exportable courses",
       landingTitle: "NTHU AIS Login",
       loginTitle: "Login",
       emptyGroup: "No items available in this section",
       servicePhone: "Service Phone",
       cannotLogin: "Can't log in?",
       loginRecoveryHelp: "First login / Forgot password",
+      loginClockInOut: "Clock in / out",
       externalLinksLabel: "External links",
       portalSectionsLabel: "Portal sections",
+      homeSearchPlaceholder: "Search functions",
+      homeSearchLabel: "Search system functions",
+      sidebarSearchClear: "Clear search",
       sidebarSearchPlaceholder: "Search menu",
       sidebarSearchNoResults: "No matching items",
-      sidebarCategoryFavorites: "Favorite",
+      sidebarCategoryFavorites: "Favorites",
       sidebarFavoritesEmpty: "Press star at any function to save it here",
       sidebarAddFavorite: "Add to favorites",
       sidebarRemoveFavorite: "Remove from favorites",
@@ -73,7 +79,7 @@
       sidebarRestoreOrder: "Restore original order",
       sidebarRestoreOrderDialogTitle: "Restore original menu order?",
       sidebarRestoreOrderDialogDescription:
-        "All categories, groups, links, and pinned items will return to their original order. Your pinned items will be kept.",
+        "All categories, groups, links, and favorites will return to their original order. Your favorites will be kept.",
       sidebarRestoreOrderDialogCancel: "Cancel",
       announcementDate: "Date",
       announcementTopic: "Topic",
@@ -106,8 +112,8 @@
       sidebarCategoryAnnouncementsAndVoting: "Notices & Voting",
       sidebarCategoryUncategorized: "New & Unsorted",
       sidebarCategoryOtherSection: "Other",
-      sidebarPinned: "Pinned",
-      sidebarPinnedAlt: "Pinned items",
+      sidebarPinned: "Favorites",
+      sidebarPinnedAlt: "Favorites",
       sidebarAll: "All",
       sidebarAllAlt: "All functions",
       sidebarBack: "Back",
@@ -118,13 +124,14 @@
       sidebarKeepExpanded: "Keep sidebar expanded",
       sidebarGitHubLink: "ccxpLite",
       sidebarBrandPartner: "ccxp",
-      sidebarFavoritesEmptyTitle: "No pinned items yet",
+      sidebarFavoritesEmptyTitle: "No favorites yet",
       sidebarFavoritesEmptyBody: "Star any function card to keep it here for quick access.",
       sidebarRemovePinnedDialogTitlePrefix: "Remove ",
       sidebarRemovePinnedDialogTitleSuffix: "?",
-      sidebarRemovePinnedDialogDescription: "this item will no longer be quick-accessible",
+      sidebarRemovePinnedDialogDescription:
+        "This function will be removed from Favorites. You can add it again from the menu.",
       sidebarRemovePinnedDialogCancel: "Keep it",
-      sidebarRemovePinnedDialogConfirm: "Confirm",
+      sidebarRemovePinnedDialogConfirm: "Remove",
       sidebarSearchEmptyTitle: "No matching items",
       sidebarSearchEmptyBody: "Try another keyword or go back to browse categories.",
       sidebarSectionEmptyTitle: "Nothing to show here",
@@ -151,14 +158,20 @@
     },
     zh: {
       sidebarTitle: "\u6821\u52D9\u8CC7\u8A0A\u7CFB\u7D71",
+      nthumodsExport: "\u532F\u51FA\u81F3 NTHUMods",
+      nthumodsNoCourses: "\u6C92\u6709\u53EF\u532F\u51FA\u7684\u8AB2\u7A0B",
       landingTitle: "\u6821\u52D9\u8CC7\u8A0A\u7CFB\u7D71\u767B\u5165",
       loginTitle: "\u767B\u5165",
       emptyGroup: "\u6B64\u5206\u985E\u66AB\u7121\u53EF\u986F\u793A\u9805\u76EE",
       servicePhone: "\u670D\u52D9\u96FB\u8A71",
       cannotLogin: "\u7121\u6CD5\u767B\u5165",
       loginRecoveryHelp: "\u9996\u6B21\u767B\u5165 / \u5FD8\u8A18\u5BC6\u78BC",
+      loginClockInOut: "\u7C3D\u5230\u9000",
       externalLinksLabel: "\u5916\u90E8\u9023\u7D50",
       portalSectionsLabel: "\u5165\u53E3\u5206\u5340",
+      homeSearchPlaceholder: "\u641C\u5C0B\u7CFB\u7D71\u529F\u80FD",
+      homeSearchLabel: "\u641C\u5C0B\u7CFB\u7D71\u529F\u80FD",
+      sidebarSearchClear: "\u6E05\u9664\u641C\u5C0B",
       sidebarSearchPlaceholder: "\u641C\u5C0B\u529F\u80FD",
       sidebarSearchNoResults: "\u627E\u4E0D\u5230\u7B26\u5408\u9805\u76EE",
       sidebarCategoryFavorites: "\u5E38\u7528\u529F\u80FD",
@@ -168,9 +181,8 @@
       sidebarRemoveFavorite: "\u79FB\u9664\u5E38\u7528\u529F\u80FD",
       sidebarReorderHint:
         "\u62D6\u66F3\u4EE5\u8ABF\u6574\u9806\u5E8F\uFF1BAlt+Shift+\u65B9\u5411\u9375\u79FB\u52D5",
-      sidebarRestoreOrder: "\u9084\u539F\u9762\u677F\u6392\u5E8F",
-      sidebarRestoreOrderDialogTitle:
-        "\u9084\u539F\u9078\u55AE\u7684\u539F\u59CB\u9806\u5E8F\uFF1F",
+      sidebarRestoreOrder: "\u9084\u539F\u539F\u59CB\u9806\u5E8F",
+      sidebarRestoreOrderDialogTitle: "\u9084\u539F\u539F\u59CB\u9806\u5E8F\uFF1F",
       sidebarRestoreOrderDialogDescription:
         "\u6240\u6709\u5206\u985E\u3001\u7FA4\u7D44\u3001\u9023\u7D50\u53CA\u5E38\u7528\u529F\u80FD\u5C07\u9084\u539F\u70BA\u539F\u59CB\u9806\u5E8F\u3002\u5DF2\u52A0\u5165\u7684\u5E38\u7528\u529F\u80FD\u6703\u4FDD\u7559\u3002",
       sidebarRestoreOrderDialogCancel: "\u53D6\u6D88",
@@ -208,8 +220,8 @@
       sidebarCategoryAnnouncementsAndVoting: "\u516C\u544A\u8207\u6295\u7968",
       sidebarCategoryUncategorized: "\u65B0\u589E\u8207\u672A\u5206\u985E",
       sidebarCategoryOtherSection: "\u5176\u4ED6",
-      sidebarPinned: "\u5DF2\u91D8\u9078",
-      sidebarPinnedAlt: "\u5DF2\u91D8\u9078\u529F\u80FD",
+      sidebarPinned: "\u5E38\u7528\u529F\u80FD",
+      sidebarPinnedAlt: "\u5E38\u7528\u529F\u80FD",
       sidebarAll: "\u6240\u6709\u529F\u80FD",
       sidebarAllAlt: "\u6240\u6709\u529F\u80FD",
       sidebarBack: "\u8FD4\u56DE",
@@ -221,15 +233,15 @@
       sidebarKeepExpanded: "\u4FDD\u6301\u5074\u908A\u6B04\u5C55\u958B",
       sidebarGitHubLink: "ccxpLite",
       sidebarBrandPartner: "ccxp",
-      sidebarFavoritesEmptyTitle: "\u5C1A\u672A\u91D8\u9078\u529F\u80FD",
+      sidebarFavoritesEmptyTitle: "\u5C1A\u7121\u5E38\u7528\u529F\u80FD",
       sidebarFavoritesEmptyBody:
         "\u5728\u4EFB\u4E00\u529F\u80FD\u5361\u6309\u4E0B\u661F\u865F\uFF0C\u5373\u53EF\u5C07\u5B83\u56FA\u5B9A\u5728\u9019\u88E1\u3002",
       sidebarRemovePinnedDialogTitlePrefix: "\u79FB\u9664\u300C",
       sidebarRemovePinnedDialogTitleSuffix: "\u300D\uFF1F",
       sidebarRemovePinnedDialogDescription:
-        "\u9019\u500B\u9805\u76EE\u5C07\u4E0D\u518D\u986F\u793A\u65BC\u5FEB\u901F\u5B58\u53D6\u3002",
+        "\u6B64\u529F\u80FD\u5C07\u5F9E\u5E38\u7528\u529F\u80FD\u79FB\u9664\u3002",
       sidebarRemovePinnedDialogCancel: "\u4FDD\u7559",
-      sidebarRemovePinnedDialogConfirm: "\u78BA\u8A8D\u79FB\u9664",
+      sidebarRemovePinnedDialogConfirm: "\u79FB\u9664",
       sidebarSearchEmptyTitle: "\u627E\u4E0D\u5230\u7B26\u5408\u9805\u76EE",
       sidebarSearchEmptyBody:
         "\u8A66\u8A66\u5176\u4ED6\u95DC\u9375\u5B57\uFF0C\u6216\u8FD4\u56DE\u4E0A\u4E00\u5C64\u700F\u89BD\u5206\u985E\u3002",
@@ -272,6 +284,7 @@
         "\u539F\u4F4F\u6C11\u8CC7\u6599\u7CFB\u7D71",
       ],
       summaryLabels: ["\u5E33\u865F", "\u500B\u8CC7", "\u5C0E\u5E2B", "\u539F\u4F4F\u6C11"],
+      summaryLabelsEnglish: ["Account", "Personal details", "Advising", "Indigenous services"],
     },
     {
       id: "planning-and-enrollment",
@@ -287,6 +300,7 @@
         "\u505C\u4FEE\u7533\u8ACBCourse withdrawal application",
       ],
       summaryLabels: ["\u9810\u6392", "\u9078\u8AB2", "\u8DE8\u7CFB", "\u6691\u4FEE"],
+      summaryLabelsEnglish: ["Planning", "Enrollment", "Cross-department", "Summer courses"],
     },
     {
       id: "courses-and-grades",
@@ -298,6 +312,7 @@
         "\u5B78\u5206&\u62B5\u514D\u5B78\u5206",
       ],
       summaryLabels: ["\u8AB2\u7A0B", "\u6210\u7E3E", "\u5B78\u5206", "\u62B5\u514D"],
+      summaryLabelsEnglish: ["Courses", "Grades", "Credits", "Credit transfer"],
     },
     {
       id: "teaching-feedback",
@@ -314,6 +329,7 @@
         "\u6559\u5B78\u610F\u898B\u4FE1\u7BB1Course Feedback Box",
       ],
       summaryLabels: ["\u8AB2\u8A55", "\u7968\u9078", "\u52A9\u6559", "\u554F\u5377"],
+      summaryLabelsEnglish: ["Course evaluation", "Voting", "Teaching assistants", "Surveys"],
     },
     {
       id: "status-changes",
@@ -327,6 +343,7 @@
         "\u5175\u5F79\u696D\u52D9",
       ],
       summaryLabels: ["\u5FA9\u5B78", "\u4FDD\u7559", "\u8F49\u7CFB", "\u5175\u5F79"],
+      summaryLabelsEnglish: ["Readmission", "Deferral", "Transfers", "Military service"],
     },
     {
       id: "graduation-and-defense",
@@ -341,6 +358,7 @@
         "\u888D\u670D\u501F\u7528\u7533\u8ACB",
       ],
       summaryLabels: ["\u5BE9\u67E5", "\u53E3\u8A66", "\u96E2\u6821", "\u5B78\u4F4D\u8B49"],
+      summaryLabelsEnglish: ["Review", "Defense", "Graduation", "Diploma"],
     },
     {
       id: "payments-and-aid",
@@ -355,6 +373,7 @@
         "\u570B\u5916\u5DEE\u65C5\u8CBB",
       ],
       summaryLabels: ["\u7E73\u8CBB", "\u9000\u8CBB", "\u6240\u5F97", "\u50B3\u7968"],
+      summaryLabelsEnglish: ["Payments", "Refunds", "Income", "Vouchers"],
     },
     {
       id: "financial-aid",
@@ -367,6 +386,7 @@
         "\u5B78\u96DC\u8CBB\u6E1B\u514D\u4F5C\u696D",
       ],
       summaryLabels: ["\u8CB8\u6B3E", "\u5F31\u52E2\u52A9\u5B78", "\u5B78\u96DC\u8CBB\u6E1B\u514D"],
+      summaryLabelsEnglish: ["Loans", "Financial aid", "Tuition relief"],
     },
     {
       id: "housing-and-life",
@@ -380,6 +400,7 @@
         "\u8077\u6DAF\u8AEE\u8A62\u8207\u8A55\u6E2C",
       ],
       summaryLabels: ["\u5916\u5BBF", "\u5BBF\u820D", "\u5065\u5EB7", "\u8077\u6DAF"],
+      summaryLabelsEnglish: ["Off-campus housing", "Dormitories", "Health", "Careers"],
     },
     {
       id: "forms",
@@ -394,6 +415,7 @@
         "\u6821\u5916\u5BE6\u7FD2\u767B\u9304\u5E73\u53F0",
       ],
       summaryLabels: ["\u8ACB\u5047", "\u8868\u55AE", "\u5DEE\u52E4", "\u51FA\u570B"],
+      summaryLabelsEnglish: ["Leave", "Forms", "Attendance", "Overseas travel"],
     },
     {
       id: "campus-systems",
@@ -409,6 +431,7 @@
         "\u6821\u5712\u7DB2\u8DEF\u8207\u6388\u6B0A\u8EDF\u9AD4\u670D\u52D9\u54C1\u8CEA\u554F\u5377\u8ABF\u67E5",
       ],
       summaryLabels: ["\u5B78\u7FD2", "\u8A08\u901A", "\u7814\u767C", "\u6821\u5167"],
+      summaryLabelsEnglish: ["Learning", "Computing", "Research", "Campus"],
     },
     {
       id: "announcements-and-voting",
@@ -423,6 +446,7 @@
         "\u6821\u5712\u901A\u5831\u7DB2",
       ],
       summaryLabels: ["\u6703\u8B70", "\u516C\u544A", "\u6295\u7968", "\u901A\u5831"],
+      summaryLabelsEnglish: ["Meetings", "Notices", "Voting", "Reports"],
     },
   ] as const;
 

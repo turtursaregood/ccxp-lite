@@ -188,6 +188,7 @@ declare global {
     fallbackLabel?: string;
     icon: string;
     summaryLabels?: readonly string[];
+    summaryLabelsEnglish?: readonly string[];
     itemLabels: readonly string[];
   }
 
@@ -205,6 +206,24 @@ declare global {
     rememberLocale: (locale: string | undefined, targetDocument: Document | undefined) => string;
     normalizeLocale: (locale: string) => string;
     resolveLocaleFromDocument: (targetDocument: Document) => string;
+  }
+
+  interface CcxpLiteNthuModsCourseResult {
+    semester: string;
+    courseIds: string[];
+  }
+
+  interface CcxpLiteNthuModsParser {
+    findRegisteredCoursesTable: (targetDocument: Document) => HTMLTableElement | undefined;
+    parseCourseResult: (targetDocument: Document) => CcxpLiteNthuModsCourseResult;
+  }
+
+  interface CcxpLiteNthuModsUrl {
+    buildNthuModsUrl: (
+      locale: string,
+      semester: string,
+      courseIds: readonly string[],
+    ) => string | undefined;
   }
 
   interface CcxpLiteSharedBrand {
@@ -307,6 +326,7 @@ declare global {
       fallbackLabel?: string;
       icon: string;
       summaryLabels?: readonly string[];
+      summaryLabelsEnglish?: readonly string[];
       itemLabels: readonly string[];
     }>;
     ASSETS: Record<string, string>;
@@ -674,6 +694,8 @@ declare global {
     sharedTheme?: CcxpLiteSharedTheme;
     sharedBrand?: CcxpLiteSharedBrand;
     sharedAnalytics?: CcxpLiteSharedAnalytics;
+    nthuModsParser?: CcxpLiteNthuModsParser;
+    nthuModsUrl?: CcxpLiteNthuModsUrl;
     login?: CcxpLiteLogin;
     loginLocale?: CcxpLiteLoginLocale;
     loginSupport?: CcxpLiteLoginSupport;
@@ -726,5 +748,12 @@ declare global {
 
   interface Error {
     code?: string;
+  }
+}
+
+// State-preserving DOM moves are feature-detected before rewriting Turnstile forms.
+declare global {
+  interface Element {
+    moveBefore: (node: Node, child: Node | null) => void;
   }
 }

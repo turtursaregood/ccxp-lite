@@ -73,7 +73,7 @@ describe("legacy session countdown", () => {
     expect(ui.timer().hidden).toBe(true);
     expect(ui.timer().textContent).toBe("15:01");
     expect(ui.warning().hidden).toBe(true);
-    expect(ui.toggle().textContent).toBe("\u986F\u793A\u767B\u51FA\u5012\u6578");
+    expect(ui.toggle().getAttribute("aria-checked")).toBe("false");
     const icon = ui.toggle().querySelector("svg");
     expect(icon).not.toBeNull();
     ui.toggle().click();
@@ -85,11 +85,11 @@ describe("legacy session countdown", () => {
     expect(ui.timer().textContent).toBe("15:00");
     ui.mount();
     expect(ui.clear).toHaveBeenCalledWith(42);
-    expect(ui.toggle().textContent).toBe("\u96B1\u85CF\u767B\u51FA\u5012\u6578");
+    expect(ui.toggle().getAttribute("aria-checked")).toBe("true");
     expect(ui.timer().hidden).toBe(false);
     ui.toggle().click();
     expect(ui.timer().hidden).toBe(true);
-    expect(ui.toggle().textContent).toBe("\u986F\u793A\u767B\u51FA\u5012\u6578");
+    expect(ui.toggle().getAttribute("aria-checked")).toBe("false");
   });
 
   test("warns at five minutes while hidden, dismisses once per idle period, and rearms on activity", () => {
@@ -104,11 +104,15 @@ describe("legacy session countdown", () => {
     expect(ui.warning().textContent).toContain(
       "5\u5206\u9418\u5F8C\u5C07\u56E0\u9592\u7F6E\u767B\u51FA",
     );
+    expect(ui.warning().parentElement?.className).toBe("ccxp-lite-profile-overlays");
+    const oldWarning = ui.warning();
     requireElement(
       ui.document.querySelector<HTMLButtonElement>(".ccxp-lite-session-warning-dismiss"),
     ).click();
     expect(ui.warning().hidden).toBe(true);
     ui.mount();
+    expect(oldWarning.isConnected).toBe(false);
+    expect(ui.document.querySelectorAll(".ccxp-lite-session-warning")).toHaveLength(1);
     expect(ui.warning().hidden).toBe(true);
     ui.clock(1800);
     ui.tick();
@@ -124,9 +128,11 @@ describe("legacy session countdown", () => {
   test("hides unknown or stale clocks and supports English", () => {
     const ui = setup(true);
     ui.mount();
-    expect(ui.toggle().textContent).toBe("Show session timer");
+    expect(ui.toggle().textContent).toBe("Logout timerOff");
+    expect(ui.toggle().getAttribute("aria-checked")).toBe("false");
     ui.toggle().click();
-    expect(ui.toggle().textContent).toBe("Hide session timer");
+    expect(ui.toggle().textContent).toBe("Logout timerOn");
+    expect(ui.toggle().getAttribute("aria-checked")).toBe("true");
     expect(ui.timer().hidden).toBe(true);
     expect(ui.warning().hidden).toBe(true);
     ui.clock(240);

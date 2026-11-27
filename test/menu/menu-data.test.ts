@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -26,6 +27,48 @@ function createSidebarTreeDocument() {
 }
 
 describe("sidebar data", () => {
+  test("waits for the complete navigation document before caching its tree", () => {
+    const { window } = createTestWindow(createSidebarTreeDocument());
+    const navDocument = window.document as unknown as Document;
+    let readyState: DocumentReadyState = "loading";
+    Object.defineProperty(navDocument, "readyState", { get: () => readyState });
+    loadModules(window, menuModulePaths);
+    const data = requireValue(window.CCXP_LITE.sidebarData);
+    const shared = requireValue(window.CCXP_LITE.shared);
+
+    expect(data.buildSidebarModel(navDocument, shared.STRINGS)).toBeUndefined();
+    const remainingTree = navDocument.createElement("script");
+    remainingTree.textContent =
+      'insDoc(foldersTree, gLnk(0, "Later function", "/later-function"));';
+    navDocument.body.append(remainingTree);
+    readyState = "complete";
+    const model = requireValue(data.buildSidebarModel(navDocument, shared.STRINGS));
+    expect(
+      model.categories.flatMap((category) => category.blocks.flatMap((block) => block.links)),
+    ).toEqual(expect.arrayContaining([expect.objectContaining({ label: "Later function" })]));
+
+    remainingTree.remove();
+    expect(data.buildSidebarModel(navDocument, shared.STRINGS)).toEqual(model);
+  });
+
+  test("localizes category summaries with the menu locale", () => {
+    const { window } = createTestWindow(createSidebarTreeDocument());
+    loadModules(window, menuModulePaths);
+    const data = requireValue(window.CCXP_LITE.sidebarData);
+    const constants = requireValue(window.CCXP_LITE.sharedConstants);
+    const english = requireValue(
+      data.buildSidebarModel(window.document, constants.LOCALIZED_STRINGS.en),
+    );
+    const chinese = requireValue(
+      data.buildSidebarModel(window.document, constants.LOCALIZED_STRINGS.zh),
+    );
+    expect(
+      english.categories.find((category) => category.id === "category-courses-and-grades")?.summary,
+    ).toBe("Courses \u00B7 Grades \u00B7 Credits \u00B7 Credit transfer");
+    expect(
+      chinese.categories.find((category) => category.id === "category-courses-and-grades")?.summary,
+    ).toBe("\u8AB2\u7A0B \u00B7 \u6210\u7E3E \u00B7 \u5B78\u5206 \u00B7 \u62B5\u514D");
+  });
   test("parses the legacy tree script and categorizes links", () => {
     const { window } = createTestWindow(createSidebarTreeDocument());
     loadModules(window, menuModulePaths);
@@ -286,6 +329,34 @@ describe("sidebar data", () => {
     expect(model.categories.map((category: { label: string }) => category.label)).not.toContain(
       "New & Unsorted",
     );
+  });
+
+  test("keeps all English tuition links under Payments & Aid", () => {
+    // Labels and paths verified against NRT/RT_INQ_STU.php's English branch.
+    const { window } = createTestWindow(
+      readFileSync("test/menu/fixtures/english-payments.html", "utf8"),
+    );
+    loadModules(window, menuModulePaths);
+    const shared = requireValue(window.CCXP_LITE.shared, "shared");
+    const sidebarData = requireValue(window.CCXP_LITE.sidebarData, "sidebarData");
+    const model = requireValue(
+      sidebarData.buildSidebarModel(window.document, shared.getLocalizedStrings("en")),
+      "sidebar model",
+    );
+    expect(model.categories.map((category) => category.id)).toEqual(["category-payments-and-aid"]);
+    const tuition = model.categories[0].blocks.find((block) => block.label === "Tuition Payments");
+    expect(tuition?.links.map((link) => [link.label, link.href, link.target])).toEqual([
+      ["Tuition Bills Download", "NRT/RTQ92003.php?ACIXSTORE=fixture", "main"],
+      ["Payment Confirmation Proof(PDF Format)", "NRT/RTQ92330.php?ACIXSTORE=fixture", "main"],
+      ["Tuition Inquiry", "NRT/RTQ91111.php?ACIXSTORE=fixture", "main"],
+      ["Credit Fee Inquiry", "NRT/RTQ91211.php?ACIXSTORE=fixture", "main"],
+      ["Credit Fee Explanation", "JH/4/4.16/JH416001.php?ACIXSTORE=fixture", "main"],
+      ["Payment Authorization Form", "NRT/RTQ92511.php?ACIXSTORE=fixture", "main"],
+      ["Payment Authorization Status Inquiry", "NRT/RTQ92651.php?ACIXSTORE=fixture", "main"],
+    ]);
+    expect(
+      model.categories[0].blocks.find((block) => block.label === "Refund Inquiry")?.links,
+    ).toHaveLength(1);
   });
 
   test("uses nested english folder labels to classify the first layer node", () => {

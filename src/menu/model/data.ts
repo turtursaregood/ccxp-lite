@@ -5,7 +5,7 @@
   if (!shared || !sidebarFavorites) {
     return;
   }
-  const { STRINGS, SIDEBAR_CATEGORIES } = shared;
+  const { STRINGS, SIDEBAR_CATEGORIES, isDocumentComplete } = shared;
   const {
     buildFavoriteCategory,
     buildFavoritePathSegments,
@@ -32,6 +32,9 @@
     navDocument: Document,
     strings: Readonly<Record<string, string>>,
   ): CcxpLiteSidebarModel | undefined {
+    if (!isDocumentComplete(navDocument)) {
+      return undefined;
+    }
     const root = sidebarTreeByDocument.get(navDocument) ?? parseSidebarTree(navDocument);
     if (!root) {
       return undefined;
@@ -127,7 +130,10 @@
       id: categoryId,
       label: categoryLabel,
       icon: category.icon,
-      summary: (category.summaryLabels ?? []).join(" \u00B7 "),
+      summary: (resolveSidebarLocale(strings) === "en"
+        ? (category.summaryLabelsEnglish ?? [])
+        : (category.summaryLabels ?? [])
+      ).join(" \u00B7 "),
       blocks: decoratedBlocks,
       emptyMessage: strings.emptyGroup,
       kind: "category",
@@ -333,7 +339,20 @@
   }
 
   function findCategoryForItem(item: CcxpLiteSidebarTreeNode) {
-    const candidateLabels = collectSidebarLabels(item);
+    // English headings use keyword inference; child topics such as Credit Fee must not outweigh
+    // their Tuition Payments heading. Keep the existing Chinese label matching and the descendant
+    // fallback for generic English headings.
+    const heading = normalizeSidebarLabel(item.label);
+    if (detectLabelLocale([heading]) === "en") {
+      const headingCategory = findCategoryForLabels([heading]);
+      if (headingCategory) {
+        return headingCategory;
+      }
+    }
+    return findCategoryForLabels(collectSidebarLabels(item));
+  }
+
+  function findCategoryForLabels(candidateLabels: readonly string[]) {
     const exactCategory = SIDEBAR_CATEGORIES.find((category) =>
       category.itemLabels.some((label: string) => {
         const normalizedCategoryLabel = normalizeSidebarLabel(label);

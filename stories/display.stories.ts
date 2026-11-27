@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
 import {
+  createAudioIcon,
   createBreadcrumbHeading,
   createButton,
   createCategoryIcon,
   createEmptyState,
   createLabIcon,
+  createPasswordVisibilityIcon,
   createRenderer,
   createSidebarSearch,
   createStatusSwitch,
@@ -14,13 +16,49 @@ import { localized, surface } from "./helpers.js";
 const meta = { title: "Components/Navigation", args: {} } satisfies Meta;
 export default meta;
 type Story = StoryObj;
+export const LucideIcons: Story = {
+  render: (_args, context) => {
+    const dom = createRenderer(document);
+    return surface(
+      dom.element("div", { className: "ds-row" }, [
+        dom.element("span", {}, [
+          createCategoryIcon(document, "panel-left-close"),
+          localized(context.globals.locale, "已展開", "Expanded"),
+        ]),
+        dom.element("span", {}, [
+          createCategoryIcon(document, "panel-left"),
+          localized(context.globals.locale, "已收合", "Collapsed"),
+        ]),
+        createCategoryIcon(document, "refresh-cw"),
+        createAudioIcon(document),
+        createPasswordVisibilityIcon(document, false),
+        createPasswordVisibilityIcon(document, true),
+      ]),
+    );
+  },
+};
 export const Search: Story = {
   render: (_args, context) =>
     surface(
       createSidebarSearch(document, {
         sidebarSearchPlaceholder: localized(context.globals.locale, "搜尋選單", "Search menu"),
+        sidebarSearchClear: localized(context.globals.locale, "清除搜尋", "Clear search"),
       }),
     ),
+};
+export const SearchWithQuery: Story = {
+  render: (_args, context) => {
+    const search = createSidebarSearch(document, {
+      sidebarSearchPlaceholder: localized(context.globals.locale, "搜尋選單", "Search menu"),
+      sidebarSearchClear: localized(context.globals.locale, "清除搜尋", "Clear search"),
+    });
+    const input = search.querySelector("input");
+    if (input) {
+      input.value = localized(context.globals.locale, "課程", "Courses");
+      input.dispatchEvent(new Event("input"));
+    }
+    return surface(search);
+  },
 };
 export const Empty: Story = {
   render: (_args, context) =>
@@ -35,6 +73,24 @@ export const Empty: Story = {
         ),
       ),
     ),
+};
+export const SidebarNoResults: Story = {
+  render: (_args, context) => {
+    const dom = createRenderer(document);
+    return surface(
+      dom.element("section", { className: "ccxp-lite-sidebar-shell" }, [
+        createEmptyState(
+          document,
+          localized(context.globals.locale, "找不到符合的功能", "No matching functions"),
+          localized(
+            context.globals.locale,
+            "試試其他關鍵字，或返回上一層瀏覽分類。",
+            "Try another keyword or go back to browse categories.",
+          ),
+        ),
+      ]),
+    );
+  },
 };
 export const Breadcrumb: Story = {
   render: (_args, context) =>
