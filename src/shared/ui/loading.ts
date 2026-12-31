@@ -3,17 +3,22 @@
   if (!namespace?.shared) {
     return;
   }
-  const { ensureDocumentHead, removeNode } = namespace.shared;
+  const { ensureDocumentHead, removeNode, getPersistedTheme } = namespace.shared;
+  const darkTokens = namespace.sharedConstants?.DARK_TOKENS;
   const LOADING_SPRITE_ID = "ccxp-lite-loading-sprite";
   const LOADING_SPRITE_STYLE_ID = "ccxp-lite-loading-sprite-style";
   function ensureLoadingSprite(targetDocument: Document) {
     const head = ensureDocumentHead(targetDocument);
     if (head && !targetDocument.querySelector(`#${CSS.escape(LOADING_SPRITE_STYLE_ID)}`)) {
+      const isDark = getPersistedTheme() === "dark";
+      const loadingBg = isDark && darkTokens ? darkTokens.colorBg : "var(--ccxp-lite-bg, #ffffff)";
+      const loadingSurface =
+        isDark && darkTokens ? darkTokens.colorSurface : "var(--ccxp-lite-surface, #ffffff)";
       const styleNode = targetDocument.createElement("style");
       styleNode.id = LOADING_SPRITE_STYLE_ID;
       styleNode.textContent = `
         html, body {
-          background: var(--ccxp-lite-bg, #ffffff) !important;
+          background: ${loadingBg} !important;
         }
 
         html:not([data-ccxp-lite-loading-ready="true"]) body {
@@ -38,7 +43,7 @@
           inset: 0;
           z-index: 2147483647;
           pointer-events: none;
-          background: var(--ccxp-lite-bg, #ffffff);
+          background: ${loadingBg};
           opacity: 1;
           transition: opacity 160ms ease;
         }
@@ -52,7 +57,7 @@
           height: 22px;
           transform: translate(-50%, -50%);
           border-radius: 999px;
-          background: var(--ccxp-lite-surface, #ffffff);
+          background: ${loadingSurface};
           box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.08), 0 8px 24px rgba(17, 24, 39, 0.08);
         }
       `;
@@ -74,8 +79,12 @@
     targetDocumentElement.dataset.ccxpLiteLoadingReady = "true";
     // Explicitly reveal legacy frames: Chromium can retain their hidden paint state after removing
     // the loading stylesheet without a frame-level style change.
-    for (const frame of targetDocument.querySelectorAll<HTMLElement>("frameset, frame")) {
-      frame.style.visibility = "visible";
+    if (targetDocument.querySelector("frame[data-ccxp-lite-listener-attached]")) {
+      for (const frame of targetDocument.querySelectorAll<HTMLElement>("frameset, frame")) {
+        if (frame.style.visibility === "") {
+          frame.style.visibility = "visible";
+        }
+      }
     }
     const targetBody = targetDocument.querySelector("body");
     if (targetBody) {

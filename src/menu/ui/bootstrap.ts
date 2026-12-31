@@ -41,7 +41,6 @@
     {
       boundRerender: () => void;
       render: (() => void) | undefined;
-      unsubscribeFavorites: (() => void) | undefined;
     }
   >();
 
@@ -70,14 +69,13 @@
       return;
     }
 
-    ensureThemeDocument(navDocument, "nav");
-    ensureThemeDocument(hostDocument, "nav");
     const strings = getLocalizedStrings(resolveLocaleFromDocument(navDocument));
     const model = buildSidebarModel(navDocument, strings);
-    if (!model) {
-      retry();
+    if (!model || model.categories.length === 0) {
       return;
     }
+    ensureThemeDocument(navDocument, "nav");
+    ensureThemeDocument(hostDocument, "nav");
     const state = getSidebarUiState(hostDocument);
     const rerenderBinding = getOrCreateRerenderBinding(hostDocument);
     captureInitialMainFrameUrl();
@@ -165,8 +163,6 @@
         strings,
       );
     };
-    rerenderBinding.unsubscribeFavorites?.();
-    rerenderBinding.unsubscribeFavorites = initializeFavorites(rerenderBinding.boundRerender);
     rerenderBinding.boundRerender();
   }
 
@@ -180,8 +176,14 @@
         binding.render?.();
       },
       render: undefined as (() => void) | undefined,
-      unsubscribeFavorites: undefined as (() => void) | undefined,
     };
+    // Subscribe before assigning render: already-loaded favorites notify synchronously.
+    const unsubscribe = initializeFavorites(binding.boundRerender);
+    namespace.sharedDom?.addCleanupTask(() => {
+      unsubscribe();
+      binding.render = undefined;
+      rerenderBindingByDocument.delete(targetDocument);
+    }, targetDocument);
     rerenderBindingByDocument.set(targetDocument, binding);
     return binding;
   }

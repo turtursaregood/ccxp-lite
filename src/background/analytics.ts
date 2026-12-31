@@ -26,6 +26,9 @@
     type: "ccxp-lite:favorites-get" | "ccxp-lite:favorites-set";
     key: string;
     value?: FavoriteStorageEnvelope;
+    migration?: boolean;
+    expectedIds?: readonly string[];
+    migrationBaseline?: string;
   }
 
   let hasShownConfigWarning = false;
@@ -55,8 +58,12 @@
     if (!storageArea) {
       return undefined;
     }
-    return await new Promise<T | undefined>((resolve) => {
+    return await new Promise<T | undefined>((resolve, reject) => {
       storageArea.get([key], (result) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
+          return;
+        }
         resolve(result[key] as T | undefined);
       });
     });
@@ -65,11 +72,11 @@
   async function setStoredValue(key: string, value: unknown) {
     const storageArea = getStorageArea();
     if (!storageArea) {
-      return;
+      return false;
     }
-    await new Promise<void>((resolve) => {
+    return await new Promise<boolean>((resolve) => {
       storageArea.set({ [key]: value }, () => {
-        resolve();
+        resolve(!chrome.runtime.lastError);
       });
     });
   }
@@ -234,6 +241,53 @@
     >[0],
   );
 
+  // Keep the migration check and write together across tabs, independent of analytics.
+  let pendingFavoriteWrites = Promise.resolve();
+
+  async function writeFavorites(message: FavoriteStorageMessage) {
+    if (message.expectedIds && message.value) {
+      const record = await getStoredValue<unknown>(message.key);
+      const current = isRecord(record) && record.version === 1 ? record : undefined;
+      const ids = current?.ids ?? record ?? [];
+      if (Object.prototype.toString.apply(ids) !== "[object Array]") {
+        return { failed: true };
+      }
+      const previousTime =
+        typeof current?.updatedAt === "number" && Number.isFinite(current.updatedAt)
+          ? current.updatedAt
+          : 0;
+      // Compare and commit inside the same queue as startup migrations.
+      if (
+        JSON.stringify(ids) !== JSON.stringify(message.expectedIds) &&
+        message.migrationBaseline !== JSON.stringify([record])
+      ) {
+        return {
+          conflict: { version: 1, ids, updatedAt: previousTime },
+        };
+      }
+      const saved = {
+        ...message.value,
+        updatedAt: Math.max(message.value.updatedAt, previousTime),
+      };
+      return (await setStoredValue(message.key, saved)) ? { saved } : { failed: true };
+    }
+    if (message.migration === true && message.value) {
+      const current = await getStoredValue<FavoriteStorageEnvelope>(message.key);
+      if (
+        current?.version === 1 &&
+        Object.prototype.toString.apply(current.ids) === "[object Array]" &&
+        Number.isFinite(current.updatedAt) &&
+        current.updatedAt >= message.value.updatedAt
+      ) {
+        return;
+      }
+      return (await setStoredValue(message.key, message.value))
+        ? undefined
+        : { migrationBaseline: JSON.stringify([current]) };
+    }
+    await setStoredValue(message.key, message.value);
+  }
+
   function favoriteMessageListener(
     message: unknown,
     _sender: chrome.runtime.MessageSender,
@@ -252,18 +306,62 @@
         });
       return true;
     }
-    setStoredValue(message.key, message.value)
-      .then(() => {
-        sendResponse(undefined);
-      })
-      .catch(() => {
-        sendResponse(undefined);
-      });
+    const write = pendingFavoriteWrites.then(async () => await writeFavorites(message));
+    pendingFavoriteWrites = write.then(
+      () => undefined,
+      () => undefined,
+    );
+    write
+      .then(
+        (result) => {
+          sendResponse(result);
+        },
+        () => {
+          sendResponse(undefined);
+        },
+      )
+      .catch(() => undefined);
     return true;
   }
   chrome.runtime.onMessage.addListener(
     favoriteMessageListener as unknown as Parameters<
       typeof chrome.runtime.onMessage.addListener
     >[0],
+  );
+})();
+
+// Send from the background so the peer never receives the course frame's URL.
+(function registerCourseAssistantCheck() {
+  const assistantId = "amljcdhkpahlpbfniijlgknmdecajoel";
+  const storeUrl = `https://chromewebstore.google.com/detail/${assistantId}`;
+
+  function checkAssistant(
+    message: unknown,
+    _sender: chrome.runtime.MessageSender,
+    respond: (response?: unknown) => void,
+  ): boolean | undefined {
+    if (
+      typeof message !== "object" ||
+      message === null ||
+      !("type" in message) ||
+      message.type !== "ccxp-lite:course-assistant" ||
+      !chrome.runtime.getURL("").startsWith("chrome-extension://")
+    ) {
+      return undefined;
+    }
+    chrome.runtime.sendMessage(assistantId, { type: "ccxp-lite:ping" }, (reply: unknown) => {
+      // Missing extensions and older versions without a listener both reject the ping.
+      const available =
+        !chrome.runtime.lastError &&
+        typeof reply === "object" &&
+        reply !== null &&
+        "installed" in reply &&
+        reply.installed === true;
+      respond(available ? undefined : storeUrl);
+    });
+    return true;
+  }
+  chrome.runtime.onMessage.addListener(
+    checkAssistant as unknown as Parameters<typeof chrome.runtime.onMessage.addListener>[0],
   );
 })();

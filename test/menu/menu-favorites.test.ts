@@ -32,10 +32,13 @@ describe("sidebar favorites", () => {
     const api = requireValue(window.CCXP_LITE.sidebarFavorites, "sidebarFavorites");
     let persistedFavorites: unknown;
     window.chrome.runtime.sendMessage = ((
-      message: { key?: string; value?: unknown },
+      message: { type: string; key: string; value?: unknown },
       done?: () => void,
     ) => {
-      persistedFavorites = message.key === api.FAVORITES_STORAGE_KEY ? message.value : undefined;
+      persistedFavorites =
+        message.type === "ccxp-lite:favorites-set" && message.key === api.FAVORITES_STORAGE_KEY
+          ? message.value
+          : undefined;
       done?.();
     }) as typeof window.chrome.runtime.sendMessage;
     const linkItem: CcxpLiteSidebarLinkItem = {
@@ -48,6 +51,7 @@ describe("sidebar favorites", () => {
 
     await initializeFavorites(api);
 
+    expect(persistedFavorites).toEqual({ version: 1, updatedAt: 1, ids: [linkItem.id] });
     expect(api.isFavoriteLink(linkItem)).toBe(true);
 
     api.toggleFavoriteLink(linkItem);
@@ -67,25 +71,18 @@ describe("sidebar favorites", () => {
       throw new Error("blocked");
     });
 
-    Object.defineProperty(window.top, "localStorage", {
-      configurable: true,
-      get() {
-        return window.localStorage;
-      },
-    });
-
-    window.chrome.storage.local.get = ((
-      _keys: readonly string[] | undefined,
-      done: (result: Readonly<Record<string, unknown>>) => void,
+    const link = { label: "Grades", href: "/grades", target: "main" };
+    const linkItem = { ...link, id: api.createLinkId(link) };
+    window.chrome.runtime.sendMessage = ((
+      message: { type: string; key: string },
+      done: (value?: unknown) => void,
     ) => {
-      done({
-        [api.FAVORITES_STORAGE_KEY]: {
-          version: 1,
-          updatedAt: 1,
-          ids: [api.createLinkId({ label: "Grades", href: "/grades", target: "main" })],
-        },
-      });
-    }) as typeof window.chrome.storage.local.get;
+      if (message.type === "ccxp-lite:favorites-get" && message.key === api.FAVORITES_STORAGE_KEY) {
+        done({ version: 1, updatedAt: 1, ids: [linkItem.id] });
+      } else {
+        done();
+      }
+    }) as typeof window.chrome.runtime.sendMessage;
 
     await new Promise<void>((resolve) => {
       api.initializeFavorites(() => {
@@ -94,10 +91,13 @@ describe("sidebar favorites", () => {
       });
     });
 
+    expect(localStorageGetItem).toHaveBeenCalledWith(api.FAVORITES_STORAGE_KEY);
     expect(api.areFavoritesLoaded()).toBe(true);
+    expect(api.isFavoriteLink(linkItem)).toBe(true);
 
     callback.mockClear();
-    api.toggleFavoriteLink({ id: "grades", label: "Grades", href: "/grades", target: "main" });
+    api.toggleFavoriteLink(linkItem);
+    expect(api.isFavoriteLink(linkItem)).toBe(false);
     expect(callback).toHaveBeenCalled();
     localStorageGetItem.mockRestore();
   });
@@ -160,6 +160,48 @@ describe("sidebar favorites", () => {
     );
     expect(api.isFavoriteLink(linkItem)).toBe(false);
     addListener.mockRestore();
+  });
+
+  test("checks all same-label candidates and refreshes matches after toggles", async () => {
+    const { window } = createTestWindow();
+    loadModules(window, menuModulePaths);
+    const api = requireValue(window.CCXP_LITE.sidebarFavorites, "sidebarFavorites");
+    const route = { label: "My Grades", target: "main" };
+    const link = { ...route, label: "My   Grades", id: "other-id", href: "/grades" };
+    storeFavoriteIds(window, api, [
+      api.createLinkId({ ...route, href: "/history" }),
+      api.createLinkId({ ...route, href: link.href }),
+      "legacy-id",
+    ]);
+    await initializeFavorites(api);
+
+    expect(api.isFavoriteLink(link)).toBe(true);
+    expect(api.isFavoriteLink({ ...link, href: "/missing" })).toBe(false);
+    api.toggleFavoriteLink(link);
+    expect(api.isFavoriteLink(link)).toBe(false);
+    expect(api.isFavoriteLink({ ...link, href: "/history" })).toBe(true);
+    expect(api.isFavoriteLink({ ...link, legacyId: "legacy-id" })).toBe(true);
+  });
+
+  test("matches saved decomposed labels across Unicode spaces when a route changes", async () => {
+    const { window } = createTestWindow();
+    loadModules(window, menuModulePaths);
+    const api = requireValue(window.CCXP_LITE.sidebarFavorites, "sidebarFavorites");
+    const route = {
+      label: "Cafe\u0301 Services",
+      target: "main",
+      clickLinkArgs: { name: "services", url: "/services" },
+    };
+    const savedId = api.createLinkId({ ...route, href: "/old" });
+    const current = { ...route, label: "Cafe\u0301\u3000Services", href: "/new" };
+    const link = { ...current, id: api.createLinkId(current) };
+    storeFavoriteIds(window, api, [savedId]);
+    await initializeFavorites(api);
+
+    expect(link.id).not.toBe(savedId);
+    expect(api.isFavoriteLink(link)).toBe(true);
+    api.toggleFavoriteLink(link);
+    expect(api.isFavoriteLink(link)).toBe(false);
   });
 
   test("matches versioned favorites even when menu depth changes", async () => {
@@ -309,4 +351,88 @@ describe("sidebar favorites", () => {
       "v3||Transcript||/JH/8/R/6.3/JH8R63001.php||main||%A6%A8%C1Z%ACd%B8%DF::/JH%2F8%2FR%2F6.3%2FJH8R63001.php",
     );
   });
+});
+
+test.each([
+  { pinned: true, newerLocal: false },
+  { pinned: false, newerLocal: false },
+  { pinned: false, newerLocal: true },
+])(
+  "reconciles delayed startup with pinned=$pinned and newerLocal=$newerLocal",
+  async ({ pinned, newerLocal }) => {
+    const { window } = createTestWindow();
+    loadModules(window, menuModulePaths);
+    const api = requireValue(window.CCXP_LITE.sidebarFavorites);
+    const link = { label: "Grades", href: "/grades", target: "main" };
+    const item = { ...link, id: api.createLinkId(link) };
+    if (newerLocal) {
+      window.localStorage.setItem(
+        api.FAVORITES_STORAGE_KEY,
+        JSON.stringify({ version: 1, updatedAt: 3, ids: [item.id] }),
+      );
+    }
+    const add = vi.spyOn(window.chrome.storage.onChanged, "addListener");
+    let finish: ((value: unknown) => void) | undefined;
+    window.chrome.runtime.sendMessage = ((
+      message: { type: string },
+      done: (value: unknown) => void,
+    ) => {
+      if (message.type === "ccxp-lite:favorites-get") {
+        finish = done;
+      } else {
+        done(undefined);
+      }
+    }) as typeof window.chrome.runtime.sendMessage;
+    const changes: boolean[] = [];
+    api.initializeFavorites(() => {
+      changes.push(api.isFavoriteLink(item));
+    });
+    const listener = requireValue(add.mock.calls[0]?.[0]);
+    listener(
+      {
+        [api.FAVORITES_STORAGE_KEY]: {
+          newValue: { version: 1, updatedAt: 2, ids: pinned ? [item.id] : [] },
+        },
+      },
+      "local",
+    );
+    requireValue(finish)({ version: 1, updatedAt: 1, ids: pinned ? [] : [item.id] });
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve, undefined);
+    });
+    const expected = newerLocal || pinned;
+    expect(api.isFavoriteLink(item)).toBe(expected);
+    expect(changes).toContain(expected);
+    expect(changes).not.toContain(!expected);
+    if (!newerLocal) {
+      expect(window.localStorage.getItem(api.FAVORITES_STORAGE_KEY)).toBeNull();
+    }
+  },
+);
+
+test("legacy fallback retries a transient scoped read failure", async () => {
+  const { window } = createTestWindow();
+  loadModules(window, menuModulePaths);
+  const api = requireValue(window.CCXP_LITE.sidebarFavorites);
+  const route = { label: "Grades", href: "/grades", target: "main" };
+  const item = { ...route, id: api.createLinkId(route) };
+  window.localStorage.setItem(api.FAVORITES_STORAGE_KEY, JSON.stringify([item.id]));
+  vi.spyOn(window.localStorage, "getItem").mockImplementationOnce(() => {
+    throw new Error("temporarily blocked");
+  });
+  await initializeFavorites(api);
+  expect(api.isFavoriteLink(item)).toBe(true);
+});
+
+test("adjacent session parameters never enter favorite IDs", () => {
+  const { window } = createTestWindow();
+  loadModules(window, menuModulePaths);
+  const api = requireValue(window.CCXP_LITE.sidebarFavorites);
+  const route = { label: "Grades", target: "main", href: "/grades?year=2025#results" };
+  const transient = { ...route, href: "/grades?SID=a&token=b&session=c&year=2025#results" };
+  expect(api.createLinkId(transient)).toBe(api.createLinkId(route));
+  expect(api.createLegacyLinkId(transient)).toBe(api.createLegacyLinkId(route));
+  expect(api.createLinkId(transient)).not.toBe(
+    api.createLinkId({ ...route, href: "/grades?year=2026#results" }),
+  );
 });

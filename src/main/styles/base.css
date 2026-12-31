@@ -1,0 +1,148 @@
+html[data-ccxp-lite-scope="main"],
+html[data-ccxp-lite-scope="main"] body {
+  background: var(--ccxp-lite-bg) !important;
+  background-image: none !important;
+  color: var(--ccxp-lite-type-body-color) !important;
+}
+
+html[data-ccxp-lite-scope="main"] [background] {
+  background-image: none !important;
+}
+
+html[data-ccxp-lite-scope="main"] [bgcolor] {
+  background-color: transparent !important;
+}
+
+html[data-ccxp-lite-scope="main"]
+  body
+  :not(
+    [data-ccxp-lite-remove-pinned-dialog],
+    [data-ccxp-lite-remove-pinned-dialog] *
+  )[style*="background" i],
+html[data-ccxp-lite-scope="main"] table,
+html[data-ccxp-lite-scope="main"] tbody,
+html[data-ccxp-lite-scope="main"] tr,
+html[data-ccxp-lite-scope="main"] td,
+html[data-ccxp-lite-scope="main"] th {
+  background-image: none !important;
+}
+
+html[data-ccxp-lite-scope="main"] table,
+html[data-ccxp-lite-scope="main"] tbody,
+html[data-ccxp-lite-scope="main"] tr,
+html[data-ccxp-lite-scope="main"] td,
+html[data-ccxp-lite-scope="main"] th,
+html[data-ccxp-lite-scope="main"]
+  body
+  :not(
+    [data-ccxp-lite-remove-pinned-dialog],
+    [data-ccxp-lite-remove-pinned-dialog] *
+  )[style*="background-color" i] {
+  background-color: transparent !important;
+}
+
+html[data-ccxp-lite-scope="main"] th {
+  color: var(--ccxp-lite-type-body-strong-color) !important;
+}
+
+/* General dark mode form controls styles */
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"]
+  input:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not(
+    [type="radio"]
+  ):not([type="search"]):not([class*="ccxp-"]):not(.ccxp-home-search > input),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] select:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] textarea:not([class*="ccxp-"]) {
+  background: var(--ccxp-lite-surface-muted) !important;
+  color: var(--ccxp-lite-text) !important;
+  border: 1px solid var(--ccxp-lite-border) !important;
+}
+
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] input[type="submit"],
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] input[type="button"],
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] input[type="reset"],
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"]
+  button:not([class*="ccxp-"]):not(.ccxp-lite-account-guide-info-button) {
+  background: var(--ccxp-lite-surface) !important;
+  color: var(--ccxp-lite-text) !important;
+  border: 1px solid var(--ccxp-lite-border) !important;
+  cursor: pointer;
+}
+
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] input[type="submit"]:hover,
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] input[type="button"]:hover,
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"]
+  button:not([class*="ccxp-"]):not(.ccxp-lite-account-guide-info-button):hover {
+  background: var(--ccxp-lite-primary-hover-surface) !important;
+  border-color: var(--ccxp-lite-primary) !important;
+}
+
+/* Page header popover guide / instructions button reset in dark mode */
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] .ccxp-lite-account-guide-info-button,
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"]
+  .ccxp-lite-page-header
+  .ccxp-lite-account-guide-info
+  > button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--ccxp-lite-text-muted) !important;
+}
+
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"]
+  .ccxp-lite-account-guide-info-button:hover,
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"]
+  .ccxp-lite-page-header
+  .ccxp-lite-account-guide-info
+  > button:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--ccxp-lite-text) !important;
+}
+
+/* Popover popup background and border in dark mode */
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] .ccxp-lite-account-guide-info-popup {
+  background: var(--ccxp-lite-surface) !important;
+  border: 1px solid var(--ccxp-lite-border) !important;
+  color: var(--ccxp-lite-text) !important;
+}
+
+/* General dark mode page background and text color */
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"],
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] body {
+  background-color: var(--ccxp-lite-bg) !important;
+  color: var(--ccxp-lite-text) !important;
+  color-scheme: dark;
+}
+
+/* Links */
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] a:link,
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] a:visited,
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] a {
+  color: var(--ccxp-lite-primary) !important;
+}
+
+/* Reset legacy inline bgcolors, background styles, and font colors which ruin dark mode */
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] *[bgcolor],
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] table:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] tr:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] td:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] th:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] font,
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] span:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] p:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] ul:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] ol:not([class*="ccxp-"]),
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] li:not([class*="ccxp-"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] *[color] {
+  color: inherit !important;
+}
+
+/* Old typography tags */
+html[data-ccxp-lite-scope="main"][data-ccxp-lite-theme="dark"] font {
+  color: inherit !important;
+}
